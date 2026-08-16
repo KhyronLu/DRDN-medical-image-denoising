@@ -1,0 +1,63 @@
+import argparse
+import glob
+import h5py
+import numpy as np
+import PIL.Image as pil_image
+import time
+
+
+# ------代码文件夹结构设置
+#     |----inputs/      存放input原图
+#     |----masks/       存放mask标记图
+#     ----prepare.py #代码中的测试保存图片会将全部分割后的图保存在源文件夹inputs、masks中，仅在使用少量图测试时启用
+
+def train(args):
+    # 创建空白h5文件
+    h5_file = h5py.File(args.output_path, 'w')
+    # 在h5中创建两个存储空间，分别为lr hr
+    lr_group = h5_file.create_group('lr')
+    hr_group = h5_file.create_group('hr')
+    # 同时打开两个文件夹，获取文件夹内全部文件，并按命名排序
+    image_list = sorted(glob.glob('{}/*'.format(args.images_dir)))
+    mask_list = sorted(glob.glob('{}/*'.format(args.masks_dir)))
+
+
+    patch_idx = 0
+    patch_idx2 = 0
+
+    # 循环取图片开始分割
+    for i, image_path  in enumerate(image_list):
+        hr = pil_image.open(image_path).convert('RGB')
+
+        hr = np.array(hr)
+
+        hr_group.create_dataset(str(patch_idx), data=hr)
+
+        print("input:",i, patch_idx, image_path)
+        patch_idx += 1
+
+
+    for j, mask_path in  enumerate(mask_list):
+        lr = pil_image.open(mask_path).convert('RGB')
+        lr = np.array(lr)
+        lr_group.create_dataset(str(patch_idx2), data=lr)
+        patch_idx2 += 1
+        print("label:",i, patch_idx, mask_path)
+    h5_file.close()
+
+
+
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--images-dir', type=str, default='E:/guyuanjie/RDN/data/denoisetest/input')
+    parser.add_argument('--masks-dir', type=str, default='E:/guyuanjie/RDN/data/denoisetest/label')
+    parser.add_argument('--output-path', type=str, default='./test_denoise_all.h5')
+    parser.add_argument('--scale', type=int, default=1)
+    parser.add_argument('--eval', action='store_true')
+    args = parser.parse_args()
+
+    if not args.eval:
+        train(args)
+

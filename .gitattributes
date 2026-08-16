@@ -1,0 +1,19 @@
+# 行尾符统一：文本文件在仓库中一律存为 LF
+* text=auto
+
+# 明确按文本处理（保持 LF）
+*.py   text eol=lf
+*.md   text eol=lf
+*.txt  text eol=lf
+*.cfg  text eol=lf
+*.yaml text eol=lf
+*.yml  text eol=lf
+
+# 二进制文件（不做换行符转换）
+*.pdf   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.bmp   binary
+*.xlsx  binary
+*.pth   binary
